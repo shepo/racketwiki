@@ -35,6 +35,10 @@ export default {
         if (req.method === 'OPTIONS') return new Response(null, {status: 204, headers: cors(req, env)})
         if (req.method === 'POST') return await submit(req, env, ctx)
       }
+      // The bare address and a trailing slash both lead to the review queue.
+      if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/admin/')) {
+        return new Response(null, {status: 302, headers: {location: `/admin${url.search}`}})
+      }
       if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) {
         const denied = checkAdmin(req, env)
         if (denied) return denied
